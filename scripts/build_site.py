@@ -34,6 +34,7 @@ from scripts.zppose_tool import (  # noqa: E402
     ANGLE_NAMES_EN,
     ANGLE_NAMES_ZH,
     POSE_CAT_ZH,
+    ZVP_POSE_MAX_BUNDLE_BYTES,
     ZVP_POSE_MAX_ITEMS,
     build_zppose_bundle_from_rle,
     render_pose_preview_rgba,
@@ -611,6 +612,25 @@ def build_site(repo_root: Path) -> None:
     )
 
 
+def _fit_pose_rle_slice(
+    rles: list[dict],
+    max_items: int = ZVP_POSE_MAX_ITEMS,
+    max_bytes: int = ZVP_POSE_MAX_BUNDLE_BYTES,
+) -> list[dict]:
+    """Greedily take leading entries while the merged ZPPOS01 stays within the 2 MiB bundle cap."""
+    picked: list[dict] = []
+    size = 32
+    for r in rles:
+        if len(picked) >= max_items:
+            break
+        add = 48 + len(r["rle_bytes"])
+        if size + add > max_bytes:
+            break
+        picked.append(r)
+        size += add
+    return picked
+
+
 def build_poses_site(repo_root: Path) -> dict[str, Any]:
     """构建姿势引导市场 (poses/ -> site/pose_previews/, site/bundles/pose_*, site/data/poses_catalog.json)。"""
     site_dir = repo_root / "site"
@@ -704,7 +724,7 @@ def build_poses_site(repo_root: Path) -> dict[str, Any]:
 
     pose_bundles_manifest: list[dict[str, Any]] = []
     if all_pose_rle:
-        slice_all = all_pose_rle[:ZVP_POSE_MAX_ITEMS]
+        slice_all = _fit_pose_rle_slice(all_pose_rle)
         all_pose_blob = build_zppose_bundle_from_rle(slice_all)
         (bundles_dir / "zvp_poses_all.zppose").write_bytes(all_pose_blob)
         pose_bundles_manifest.append(
@@ -717,7 +737,7 @@ def build_poses_site(repo_root: Path) -> dict[str, Any]:
             }
         )
     for cat, rles in sorted(poses_by_cat.items()):
-        slice_cat = rles[:ZVP_POSE_MAX_ITEMS]
+        slice_cat = _fit_pose_rle_slice(rles)
         slug = cat.lower().replace(" ", "_")
         fn = f"pose_category_{slug}.zppose"
         blob = build_zppose_bundle_from_rle(slice_cat)
