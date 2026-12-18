@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-生成 ZVE10-Looks 首发原创人像构图引导姿势包（CC0-1.0），写入 poses/<id>/{meta.json,bundle.zppose}。
+生成 ZVP-Share 首发原创人像构图引导姿势包（CC0-1.0），写入 poses/<id>/{meta.json,bundle.zppose}。
 
 所有线稿采用 2x 超采样光滑贝塞尔曲线绘制：
   - 主轮廓层（val=2 + 1px 柔和暗描边 val=1）：清晰界定头肩、躯干、肢体与衣摆外轮廓。

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ZVE10-Looks 社区滤镜校验、解包与打包核心库 / CLI 工具。
+ZVP-Share 社区滤镜校验、解包与打包核心库 / CLI 工具。
 
 严格对齐 ZVE10-Plugin `ZPLOOK01` 二进制规范：
   - Header : 24B (<8s I I I I: magic="ZPLOOK01", version=1, count, entry_size=2604, flags=0)
@@ -419,7 +419,7 @@ def validate_looks_tree(looks_dir: Path) -> list[dict[str, Any]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="ZVE10-Looks 滤镜库校验与解包工具")
+    parser = argparse.ArgumentParser(description="ZVP-Share 滤镜库校验与解包工具")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_val = sub.add_parser("validate", help="校验 looks/ 目录下全部滤镜配方与元数据")

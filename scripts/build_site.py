@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-构建 ZVE10-Looks GitHub Pages 静态站点数据与预览图：
+构建 ZVP-Share GitHub Pages 静态站点数据与预览图：
   1. 校验 looks/ 目录下所有滤镜配方与元数据（含全局 ID 唯一性）。
   2. 生成标准色彩参考底图 site/assets/sample.jpg。
   3. 使用实机标定四通道前向物理模型（docs/zve10_calibrated_response.json）

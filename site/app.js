@@ -53,7 +53,7 @@
     if (host.endsWith(".github.io") && parts.length >= 1) {
       return `nolan2628/${parts[0]}`;
     }
-    return "nolan2628/ZVE10-Looks";
+    return "nolan2628/ZVP-Share";
   }
   const REPO_SLUG = detectRepoSlug();
   const ISSUE_LOOK_URL = `https://github.com/${REPO_SLUG}/issues/new?template=submit_look.yml`;

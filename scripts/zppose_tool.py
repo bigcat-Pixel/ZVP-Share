@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ZVE10-Looks 社区人像姿势引导包（.zppose / ZPPOS01）校验、解包、合并与预览渲染核心库 / CLI 工具。
+ZVP-Share 社区人像姿势引导包（.zppose / ZPPOS01）校验、解包、合并与预览渲染核心库 / CLI 工具。
 
 严格对齐 ZVE10-Plugin `include/zvp_pose.h` 与 `tools/pack_pose_bundle.py` 的 ZPPOS01 二进制规范：
   - Header : 32B (<8s I H H H H I I I: magic="ZPPOS01\\0", version=1, count, width=640, height=480,
@@ -544,7 +544,7 @@ def validate_poses_tree(poses_dir: Path) -> list[dict[str, Any]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="ZVE10-Looks .zppose 校验与检视工具")
+    parser = argparse.ArgumentParser(description="ZVP-Share .zppose 校验与检视工具")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_val = sub.add_parser("validate", help="校验 poses/ 目录全部姿势包与元数据")

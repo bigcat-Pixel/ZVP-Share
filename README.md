@@ -5,9 +5,9 @@
 
 [中文说明](#中文说明) · [English](#english) · [DESIGN.md](DESIGN.md)
 
-- **在线市场 / Live Hub (GitHub Pages)**: https://nolan2628.github.io/ZVE10-Looks/ （支持顶栏切换或 `#looks` / `#poses` 锚点直达，仓库改名为 `ZVP-Share` 后同样自动兼容）
+- **在线市场 / Live Hub (GitHub Pages)**: https://nolan2628.github.io/ZVP-Share/ （顶栏一键切换 **色彩滤镜** / **人像姿势** 频道，支持 `#looks` / `#poses` 锚点直达）
 - **主插件项目 / Main Plugin Repo**: https://github.com/nolan2628/ZVE10-Plugin
-- **社区投稿 / Submit Look or Pose**: https://github.com/nolan2628/ZVE10-Looks/issues/new/choose
+- **社区投稿 / Submit Look or Pose**: https://github.com/nolan2628/ZVP-Share/issues/new/choose
 
 ---
 
@@ -32,8 +32,8 @@
 ### 参与社区投稿（创作者）
 
 - **方式一：GitHub Issue 表单（推荐，免 Git）**
-  - 提交滤镜：前往 [新建投稿 Issue](https://github.com/nolan2628/ZVE10-Looks/issues/new/choose) 选择 `提交色彩滤镜 (Submit Look)` 表单，拖入 `recipe.json` 或单条目 `.zplook`。
-  - 提交姿势：使用主插件 `tools/pack_pose_bundle.py` 打包原创 `.zppose`，选择 `提交人像姿势包 (Submit Pose Pack)` 表单拖入附件即可。
+  - 提交滤镜：前往 [新建投稿 Issue](https://github.com/nolan2628/ZVP-Share/issues/new/choose) 选择 `提交色彩滤镜 (Submit Look)` 表单，拖入 `recipe.json` 或单条目 `.zplook`。
+  - 提交姿势：使用主插件 `tools/pack_pose_bundle.py` 打包原创 `.zppose`，前往 [新建投稿 Issue](https://github.com/nolan2628/ZVP-Share/issues/new/choose) 选择 `提交人像姿势包 (Submit Pose Pack)` 表单拖入附件即可。
 - **方式二：直接 Pull Request**
   - 滤镜目录：`looks/<look-id>/{meta.json, recipe.json}`
   - 姿势目录：`poses/<pose-id>/{meta.json, bundle.zppose}`
