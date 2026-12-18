@@ -31,12 +31,21 @@ def test_pack_unpack_roundtrip_matches_starter_bundles() -> None:
     calib = json.loads(CALIB_PATH.read_text(encoding="utf-8"))
     perm = list(calib["stock_reference"]["lut3d_perm"])
 
+    candidates: list[Path] = []
+    local_bundle = REPO_ROOT / "site" / "bundles" / "zve10_community_all.zplook"
+    if local_bundle.is_file():
+        candidates.append(local_bundle)
     plugin_lut_dir = REPO_ROOT.parent / "ZVE10-Plugin" / "assets" / "lut"
-    if not plugin_lut_dir.is_dir():
-        pytest.skip("sibling ZVE10-Plugin assets/lut not present")
+    if plugin_lut_dir.is_dir():
+        for name in ("zvp_fuji12.zplook", "zvp_arri10.zplook"):
+            p = plugin_lut_dir / name
+            if p.is_file():
+                candidates.append(p)
+    if not candidates:
+        pytest.skip("no v1 .zplook bundle available for round-trip check")
 
-    for name in ("zvp_fuji12.zplook", "zvp_arri10.zplook"):
-        raw = (plugin_lut_dir / name).read_bytes()
+    for path in candidates:
+        raw = path.read_bytes()
         unpacked = unpack_zplook_bundle(raw, lut3d_perm=perm)
         repacked_entries = [
             pack_zplook_entry(
@@ -49,7 +58,7 @@ def test_pack_unpack_roundtrip_matches_starter_bundles() -> None:
             for u in unpacked
         ]
         repacked = pack_zplook_bundle(repacked_entries)
-        assert repacked == raw, f"round-trip mismatch for {name}"
+        assert repacked == raw, f"round-trip mismatch for {path.name}"
 
 
 def test_corrupt_crc_is_rejected() -> None:

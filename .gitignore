@@ -3,8 +3,10 @@ __pycache__/
 .pytest_cache/
 .venv/
 site/previews/
+site/pose_previews/
 site/bundles/
 site/data/catalog.json
+site/data/poses_catalog.json
 site/data/calibration.json
 site/assets/sample*.jpg
 dist/

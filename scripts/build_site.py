@@ -30,6 +30,15 @@ from scripts.zplook_tool import (  # noqa: E402
     pack_zplook_bundle,
     validate_looks_tree,
 )
+from scripts.zppose_tool import (  # noqa: E402
+    ANGLE_NAMES_EN,
+    ANGLE_NAMES_ZH,
+    POSE_CAT_ZH,
+    ZVP_POSE_MAX_ITEMS,
+    build_zppose_bundle_from_rle,
+    render_pose_preview_rgba,
+    validate_poses_tree,
+)
 
 SAMPLE_W = 640
 SAMPLE_H = 400
@@ -593,11 +602,152 @@ def build_site(repo_root: Path) -> None:
         ),
         encoding="utf-8",
     )
-    print(f"OK built site catalog: {len(catalog_looks)} looks, {len(bundle_manifest)} bundles")
+
+    poses_catalog = build_poses_site(repo_root)
+    print(
+        f"OK built ZVP-Share site: {len(catalog_looks)} looks ({len(bundle_manifest)} bundles), "
+        f"{poses_catalog['count']} pose packs / {poses_catalog['total_views']} views "
+        f"({len(poses_catalog['bundles'])} bundles)"
+    )
+
+
+def build_poses_site(repo_root: Path) -> dict[str, Any]:
+    """构建姿势引导市场 (poses/ -> site/pose_previews/, site/bundles/pose_*, site/data/poses_catalog.json)。"""
+    site_dir = repo_root / "site"
+    bundles_dir = site_dir / "bundles"
+    data_dir = site_dir / "data"
+    poses_dir = repo_root / "poses"
+    pose_previews_dir = site_dir / "pose_previews"
+    bundles_dir.mkdir(parents=True, exist_ok=True)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    pose_previews_dir.mkdir(parents=True, exist_ok=True)
+
+    pose_items = validate_poses_tree(poses_dir)
+    catalog_poses: list[dict[str, Any]] = []
+    poses_by_cat: dict[str, list[dict[str, Any]]] = {}
+    all_pose_rle: list[dict[str, Any]] = []
+
+    for it in pose_items:
+        meta = it["meta"]
+        pid = str(meta["id"])
+        cat = str(meta["category"])
+        entries = it["entries"]
+
+        pack_fn = f"pose_pack_{pid}.zppose"
+        (bundles_dir / pack_fn).write_bytes(bytes(it["bundle_bytes"]))
+
+        views_meta: list[dict[str, Any]] = []
+        portrait_count = 0
+        for e in entries:
+            is_portrait = bool(e["portrait_src"])
+            if is_portrait:
+                portrait_count += 1
+            prev_im = render_pose_preview_rgba(
+                e["pixels"], color=(255, 255, 255), rotate_upright=is_portrait
+            )
+            prev_rel = f"pose_previews/{pid}_{e['index']:02d}.png"
+            prev_im.save(site_dir / prev_rel, format="PNG", optimize=True)
+
+            rle_item = {
+                "name": e["name"],
+                "category": e["category"],
+                "flags": e["flags"],
+                "angle": e["angle"],
+                "rle_bytes": e["rle_bytes"],
+            }
+            poses_by_cat.setdefault(cat, []).append(rle_item)
+            all_pose_rle.append(rle_item)
+
+            views_meta.append(
+                {
+                    "index": e["index"],
+                    "name": e["name"],
+                    "group": e["group"],
+                    "angle": e["angle"],
+                    "angle_slug": e["angle_slug"],
+                    "angle_zh": ANGLE_NAMES_ZH.get(e["angle"], "单视角"),
+                    "angle_en": ANGLE_NAMES_EN.get(e["angle"], "Single"),
+                    "category": e["category"],
+                    "flags": e["flags"],
+                    "portrait_src": is_portrait,
+                    "data_len": e["data_len"],
+                    "preview": prev_rel,
+                    "rle_b64": base64.b64encode(e["rle_bytes"]).decode("ascii"),
+                }
+            )
+
+        orientation = (
+            "portrait"
+            if portrait_count == len(entries)
+            else ("landscape" if portrait_count == 0 else "mixed")
+        )
+        catalog_poses.append(
+            {
+                "id": pid,
+                "name": meta["name"],
+                "name_en": meta.get("name_en", meta["name"]),
+                "category": cat,
+                "category_zh": POSE_CAT_ZH.get(cat, cat),
+                "author": meta["author"],
+                "license": meta["license"],
+                "description": meta.get("description", ""),
+                "description_en": meta.get("description_en", meta.get("description", "")),
+                "tags": meta.get("tags", []),
+                "orientation": orientation,
+                "view_count": len(entries),
+                "bytes": len(it["bundle_bytes"]),
+                "file": f"bundles/{pack_fn}",
+                "preview": views_meta[0]["preview"] if views_meta else "",
+                "views": views_meta,
+            }
+        )
+
+    pose_bundles_manifest: list[dict[str, Any]] = []
+    if all_pose_rle:
+        slice_all = all_pose_rle[:ZVP_POSE_MAX_ITEMS]
+        all_pose_blob = build_zppose_bundle_from_rle(slice_all)
+        (bundles_dir / "zvp_poses_all.zppose").write_bytes(all_pose_blob)
+        pose_bundles_manifest.append(
+            {
+                "name": "全部精选姿势合集",
+                "name_en": "All Starter Poses",
+                "file": "bundles/zvp_poses_all.zppose",
+                "count": len(slice_all),
+                "bytes": len(all_pose_blob),
+            }
+        )
+    for cat, rles in sorted(poses_by_cat.items()):
+        slice_cat = rles[:ZVP_POSE_MAX_ITEMS]
+        slug = cat.lower().replace(" ", "_")
+        fn = f"pose_category_{slug}.zppose"
+        blob = build_zppose_bundle_from_rle(slice_cat)
+        (bundles_dir / fn).write_bytes(blob)
+        pose_bundles_manifest.append(
+            {
+                "name": f"{POSE_CAT_ZH.get(cat, cat)}合集",
+                "name_en": f"{cat} Pack",
+                "file": f"bundles/{fn}",
+                "count": len(slice_cat),
+                "bytes": len(blob),
+            }
+        )
+
+    poses_catalog = {
+        "schema_version": 1,
+        "count": len(catalog_poses),
+        "total_views": len(all_pose_rle),
+        "bundles": pose_bundles_manifest,
+        "poses": catalog_poses,
+    }
+    (data_dir / "poses_catalog.json").write_text(
+        json.dumps(poses_catalog, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    return poses_catalog
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="构建 ZVE10-Looks 静态站点数据与预览")
+    parser = argparse.ArgumentParser(description="构建 ZVP-Share 静态站点数据与预览（滤镜 + 姿势）")
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     args = parser.parse_args()
     build_site(args.repo_root)

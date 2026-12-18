@@ -1,4 +1,4 @@
-name: Deploy GitHub Pages
+name: Deploy ZVP-Share GitHub Pages
 
 on:
   push:
@@ -30,6 +30,7 @@ jobs:
       - name: Build catalog, previews & starter packs
         run: |
           python scripts/zplook_tool.py validate
+          python scripts/zppose_tool.py validate
           python scripts/build_site.py
 
       - name: Upload Pages artifact

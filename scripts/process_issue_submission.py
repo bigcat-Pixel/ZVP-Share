@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-解析并校验 GitHub Issue Form（submit_look.yml）提交的滤镜投稿，
-支持从 Issue 正文中提取粘贴的 JSON 配方或附件链接（.json / .zplook），
-并写出 looks/<look_id>/meta.json 与 recipe.json。
+解析并校验 GitHub Issue Form 提交的社区资源投稿：
+  - 滤镜投稿 (kind="look", submit_look.yml)：提取 recipe.json 或单条目 .zplook -> looks/<look_id>/{meta.json,recipe.json}
+  - 姿势投稿 (kind="pose", submit_pose.yml)：提取合法 .zppose (ZPPOS01) 附件 -> poses/<pose_id>/{meta.json,bundle.zppose}
 """
 
 from __future__ import annotations
@@ -25,8 +25,15 @@ from scripts.zplook_tool import (  # noqa: E402
     validate_meta,
     validate_recipe,
 )
+from scripts.zppose_tool import (  # noqa: E402
+    ZVP_POSE_MAGIC,
+    ZVP_POSE_MAX_BUNDLE_BYTES,
+    validate_pose_meta,
+    verify_zppose_bundle,
+)
 
-MAX_ATTACHMENT_BYTES = 512 * 1024
+MAX_LOOK_ATTACHMENT_BYTES = 512 * 1024
+MAX_POSE_ATTACHMENT_BYTES = ZVP_POSE_MAX_BUNDLE_BYTES
 URL_RE = re.compile(r"https://[^\s)\]>\"']+")
 CODE_BLOCK_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL | re.IGNORECASE)
 
@@ -48,11 +55,12 @@ def _find_section(sections: dict[str, str], keyword: str) -> str:
     kw = keyword.lower()
     for k, v in sections.items():
         if kw in k.lower():
-            return v.strip()
+            val = v.strip()
+            return "" if val == "_No response_" else val
     return ""
 
 
-def _default_url_fetcher(url: str) -> bytes:
+def _default_url_fetcher(url: str, max_bytes: int = MAX_LOOK_ATTACHMENT_BYTES) -> bytes:
     if not (
         url.startswith("https://github.com/")
         or url.startswith("https://raw.githubusercontent.com/")
@@ -60,16 +68,16 @@ def _default_url_fetcher(url: str) -> bytes:
     ):
         raise ValueError(f"仅允许从 GitHub 官方附件域名拉取文件: {url}")
 
-    headers = {"User-Agent": "ZVE10-Looks-Bot/1.0"}
+    headers = {"User-Agent": "ZVP-Share-Bot/1.0"}
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if token and url.startswith("https://github.com/"):
         headers["Authorization"] = f"Bearer {token}"
 
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        data = resp.read(MAX_ATTACHMENT_BYTES + 1)
-    if len(data) > MAX_ATTACHMENT_BYTES:
-        raise ValueError(f"附件体积超出 512KB 上限: {url}")
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        data = resp.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError(f"附件体积超出 {max_bytes // 1024} KiB 上限: {url}")
     return data
 
 
@@ -79,7 +87,6 @@ def _extract_recipe_object(
     default_license: str,
     fetcher: Callable[[str], bytes],
 ) -> dict[str, Any]:
-    # 1. 优先尝试解析正文中的 ```json ... ``` 或裸 JSON
     m_code = CODE_BLOCK_RE.search(field_text)
     if m_code:
         recipe = json.loads(m_code.group(1))
@@ -92,7 +99,6 @@ def _extract_recipe_object(
         validate_recipe(recipe)
         return recipe
 
-    # 2. 尝试解析上传到 GitHub 的附件链接（.json 或单条目 .zplook）
     urls = URL_RE.findall(field_text)
     for url in urls:
         raw = fetcher(url)
@@ -110,6 +116,16 @@ def _extract_recipe_object(
             return recipe
 
     raise ValueError("未在投稿正文中找到有效的 `zvp-color-look-v1` JSON 或 `.zplook` 附件")
+
+
+def _extract_pose_bundle(field_text: str, fetcher: Callable[[str], bytes]) -> bytes:
+    urls = URL_RE.findall(field_text)
+    for url in urls:
+        raw = fetcher(url)
+        if raw.startswith(ZVP_POSE_MAGIC):
+            verify_zppose_bundle(raw, decode_pixels=False)
+            return raw
+    raise ValueError("未在投稿正文中找到有效的 `.zppose` (ZPPOS01) 附件链接")
 
 
 def build_submission_payload(
@@ -154,7 +170,7 @@ def build_submission_payload(
         recipe_field,
         calib_perm=perm,
         default_license=lic,
-        fetcher=fetcher or _default_url_fetcher,
+        fetcher=fetcher or (lambda u: _default_url_fetcher(u, MAX_LOOK_ATTACHMENT_BYTES)),
     )
     recipe["name"] = name
     recipe["license"] = lic
@@ -162,24 +178,87 @@ def build_submission_payload(
     return target_dir, meta, recipe
 
 
+def build_pose_submission_payload(
+    body: str,
+    poses_dir: Path,
+    issue_author: str,
+    fetcher: Callable[[str], bytes] | None = None,
+) -> tuple[Path, dict[str, Any], bytes]:
+    sections = parse_issue_form(body)
+    pose_id = _find_section(sections, "pose_id")
+    name = _find_section(sections, "中文显示名称") or _find_section(sections, "Name")
+    name_en = _find_section(sections, "English Name") or name
+    category = _find_section(sections, "Category")
+    lic = _find_section(sections, "License") or "CC0-1.0"
+    desc = _find_section(sections, "拍摄构图说明")
+    bundle_field = _find_section(sections, "姿势包文件")
+
+    author = re.sub(r"[^A-Za-z0-9_.-]+", "", issue_author.strip()) or "community"
+    meta: dict[str, Any] = {
+        "id": pose_id,
+        "name": name,
+        "name_en": name_en,
+        "category": category,
+        "author": author,
+        "license": lic,
+        "description": desc,
+        "description_en": desc,
+        "tags": [category.lower()],
+    }
+    validate_pose_meta(meta)
+
+    target_dir = poses_dir / pose_id
+    if target_dir.exists():
+        raise ValueError(f"pose_id={pose_id!r} 已存在，请更换唯一 ID")
+
+    bundle_bytes = _extract_pose_bundle(
+        bundle_field,
+        fetcher=fetcher or (lambda u: _default_url_fetcher(u, MAX_POSE_ATTACHMENT_BYTES)),
+    )
+    return target_dir, meta, bundle_bytes
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="解析并校验 GitHub Issue 滤镜投稿")
+    parser = argparse.ArgumentParser(description="解析并校验 ZVP-Share GitHub Issue 投稿（滤镜 / 姿势）")
+    parser.add_argument("--kind", choices=("look", "pose"), default="look")
     parser.add_argument("--body-file", type=Path, required=True)
     parser.add_argument("--author", type=str, required=True)
     parser.add_argument("--looks-dir", type=Path, default=Path("looks"))
+    parser.add_argument("--poses-dir", type=Path, default=Path("poses"))
     parser.add_argument("--calib", type=Path, default=Path("calibration/zve10_calibrated_response.json"))
-    parser.add_argument("--write", action="store_true", help="将校验通过的 meta.json 与 recipe.json 写入 looks/<id>/")
-    parser.add_argument("--out-id-file", type=Path, default=None, help="写入解析出的 look_id")
+    parser.add_argument("--write", action="store_true", help="将校验通过的投稿文件写入 looks/<id>/ 或 poses/<id>/")
+    parser.add_argument("--out-id-file", type=Path, default=None, help="写入解析出的 item id")
     args = parser.parse_args()
 
     body = args.body_file.read_text(encoding="utf-8")
+
+    if args.kind == "pose":
+        target_dir, meta, bundle_bytes = build_pose_submission_payload(
+            body=body,
+            poses_dir=args.poses_dir,
+            issue_author=args.author,
+        )
+        entries = verify_zppose_bundle(bundle_bytes, decode_pixels=False)
+        if args.write:
+            target_dir.mkdir(parents=True, exist_ok=False)
+            (target_dir / "meta.json").write_text(
+                json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            (target_dir / "bundle.zppose").write_bytes(bundle_bytes)
+        if args.out_id_file:
+            args.out_id_file.write_text(str(meta["id"]), encoding="utf-8")
+        print(
+            f"OK validated pose submission: {meta['id']} ({meta['name']}, {meta['category']}, "
+            f"{len(entries)} views, {len(bundle_bytes)} B, {meta['license']})"
+        )
+        return 0
+
     target_dir, meta, recipe = build_submission_payload(
         body=body,
         looks_dir=args.looks_dir,
         calib_path=args.calib,
         issue_author=args.author,
     )
-
     if args.write:
         target_dir.mkdir(parents=True, exist_ok=False)
         (target_dir / "meta.json").write_text(
@@ -188,7 +267,6 @@ def main() -> int:
         (target_dir / "recipe.json").write_text(
             json.dumps(recipe, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-
     if args.out_id_file:
         args.out_id_file.write_text(str(meta["id"]), encoding="utf-8")
 

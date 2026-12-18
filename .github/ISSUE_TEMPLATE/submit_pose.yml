@@ -1,0 +1,78 @@
+name: 提交人像姿势包 (Submit Pose Pack)
+description: 分享你为 Sony ZV-E10 制作或打包的 .zppose (ZPPOS01) 人像姿势线稿引导包
+title: "[Pose] "
+labels: ["pose-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢分享！请确保提交的 `.zppose` 线稿包为**你本人原创绘制/实拍提取**，或已获得明确的开源再分发授权。
+        如暂未校验文件，可先在 ZVP-Share 网站顶栏「本地预览 / 投稿助手」中拖入 `.zppose` 检查 CRC32、预览各视角并生成元数据。
+  - type: input
+    id: pose_id
+    attributes:
+      label: 姿势包唯一 ID (pose_id)
+      description: 仅使用小写字母、数字、点、短横线或下划线（2~31 字符，建议格式 `你的名字-主题名`）
+      placeholder: "e.g. alice-cafe-portrait"
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: 中文显示名称 (Name)
+      description: 显示在市场卡片中的主名称（UTF-8 < 64 字节）
+      placeholder: "e.g. 咖啡馆松弛半身"
+    validations:
+      required: true
+  - type: input
+    id: name_en
+    attributes:
+      label: 英文显示名称 (English Name，可选)
+      description: 切换到英文界面时显示，留空则沿用上方名称
+      placeholder: "e.g. Cafe Relaxed Portrait"
+  - type: dropdown
+    id: category
+    attributes:
+      label: 姿势分类 (Category)
+      options:
+        - Full
+        - Half
+        - Sit
+        - Closeup
+        - Couple
+        - Custom
+    validations:
+      required: true
+  - type: dropdown
+    id: license
+    attributes:
+      label: 开源再分发协议 (License)
+      options:
+        - CC0-1.0
+        - MIT
+        - CC-BY-4.0
+        - GPL-3.0-or-later
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 拍摄构图说明与焦段建议
+      description: 简述适用场景（竖拍/横拍、推荐焦段、多视角说明等，280 字符以内）
+      placeholder: "包含正面、45°斜侧与侧颜 3 个竖拍视角，适合 50mm/85mm 户外自然光人像..."
+    validations:
+      required: true
+  - type: textarea
+    id: bundle_attachment
+    attributes:
+      label: 姿势包文件 (.zppose 附件)
+      description: 请直接将 `.zppose` 文件拖拽上传到下方编辑框（单包建议 <= 512 KiB，硬上限 2 MiB）
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 声明与确认
+      options:
+        - label: 我确认该姿势包由我原创绘制/提取或持有合法开源再分发权限，不含侵权商业素材或隐私肖像。
+          required: true

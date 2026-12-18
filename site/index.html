@@ -1,110 +1,199 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>ZVE10-Looks · Sony ZV-E10 社区色彩滤镜中心</title>
+  <title>ZVP-Share · Sony ZV-E10 社区滤镜与姿势引导市场</title>
+  <meta name="description" content="ZVP-Share: Sony ZV-E10 (ILCE-ZV-E10) 社区色彩滤镜 (.zplook) 与人像姿势线稿 (.zppose) 实时预览、自定义打包与开源投稿平台。">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand">
-        <span class="brand-badge">ZPLOOK01</span>
-        <div>
-          <h1>ZVE10-Looks</h1>
-          <p class="subtitle" data-i18n="subtitle">Sony ZV-E10 (ILCE-ZV-E10) 社区色彩滤镜分享与打包中心</p>
+      <a class="brand" href="#looks" id="brandHome" aria-label="ZVP-Share Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-title">ZVP-Share</span>
+          <span class="brand-tag">ZV-E10</span>
         </div>
+      </a>
+
+      <div class="hub-switcher" role="tablist" aria-label="Marketplace channels">
+        <button type="button" class="hub-tab active" id="tabLooks" role="tab" aria-selected="true" data-hub="looks">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"></path></svg>
+          <span data-i18n="hub_looks">色彩滤镜</span>
+          <span class="hub-count" id="hubLooksCount">0</span>
+        </button>
+        <button type="button" class="hub-tab" id="tabPoses" role="tab" aria-selected="false" data-hub="poses">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path><circle cx="12" cy="9" r="2.2"></circle><path d="M8.5 17.5c.6-2.4 1.9-3.7 3.5-3.7s2.9 1.3 3.5 3.7"></path></svg>
+          <span data-i18n="hub_poses">人像姿势</span>
+          <span class="hub-count" id="hubPosesCount">0</span>
+        </button>
       </div>
+
       <nav class="top-actions" aria-label="Primary actions">
-        <button type="button" class="btn btn-ghost" id="btnInspector" data-i18n="open_inspector">本地预览 / 投稿助手</button>
-        <a class="btn btn-primary" href="https://github.com/nolan2628/ZVE10-Looks/issues/new/choose" target="_blank" rel="noopener" data-i18n="submit_look">分享我的滤镜</a>
-        <a class="btn btn-ghost" href="https://github.com/nolan2628/ZVE10-Plugin" target="_blank" rel="noopener">ZVE10-Plugin</a>
-        <button type="button" class="btn btn-ghost" id="btnLangToggle" aria-label="Switch language">EN</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnInspector">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="m9 15 2 2 4-4"></path></svg>
+          <span data-i18n="open_inspector">校验 / 投稿助手</span>
+        </button>
+        <a class="btn btn-primary btn-sm" id="btnSubmitTop" href="https://github.com/nolan2628/ZVE10-Looks/issues/new/choose" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"></path></svg>
+          <span id="submitTopText" data-i18n="submit_look">投稿分享</span>
+        </a>
+        <a class="btn btn-icon" href="https://github.com/nolan2628/ZVE10-Plugin" target="_blank" rel="noopener" title="ZVE10-Plugin" aria-label="ZVE10-Plugin GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.16c-3.2.7-3.87-1.35-3.87-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.02 1.76 2.68 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"></path></svg>
+        </a>
+        <button type="button" class="btn btn-icon" id="btnThemeToggle" aria-label="Toggle theme" title="切换明暗主题">
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm mono" id="btnLangToggle" aria-label="Switch language">EN</button>
       </nav>
     </div>
   </header>
 
   <main class="container main-layout">
-    <section class="toolbar card">
-      <div class="toolbar-row">
-        <label class="search-box">
-          <span class="sr-only" data-i18n="search_label">搜索滤镜</span>
-          <input type="search" id="searchInput" placeholder="搜索名称、ID、作者或风格标签..." data-i18n-placeholder="search_ph">
-        </label>
-        <label class="upload-btn btn btn-secondary">
-          <input type="file" id="userPhotoInput" accept="image/*" hidden>
-          <span data-i18n="upload_photo">上传我的照片试色</span>
-        </label>
-        <button type="button" class="btn btn-ghost" id="btnResetPhoto" hidden data-i18n="reset_photo">恢复标准测试图</button>
+    <!-- Hero Telemetry & Quick Starter Strip -->
+    <section class="hero-strip">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <span class="spec-chip" id="heroFormatChip">ZPLOOK01</span>
+          <span class="hero-stat-text" id="heroTelemetry"></span>
+        </div>
+        <h1 class="hero-title" id="heroTitle"></h1>
+        <p class="hero-desc" id="heroSubtitle"></p>
       </div>
-      <div class="toolbar-row">
-        <div class="category-pills" id="categoryPills" role="tablist" aria-label="Look categories"></div>
+      <div class="hero-bundles">
+        <span class="hero-bundles-label" data-i18n="quick_packs">一键合集包</span>
         <div class="starter-bundles" id="starterBundles"></div>
       </div>
-      <div class="toolbar-row">
-        <div class="scene-bar">
-          <span class="scene-label" data-i18n="scene_label">对比场景：</span>
-          <div class="category-pills" id="scenePills" role="tablist" aria-label="Reference scenes"></div>
+    </section>
+
+    <!-- Unified Filter & Control Deck -->
+    <section class="toolbar">
+      <div class="toolbar-primary">
+        <label class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+          <span class="sr-only" data-i18n="search_label">搜索</span>
+          <input type="search" id="searchInput" placeholder="搜索名称、ID、作者或风格标签..." data-i18n-placeholder="search_ph">
+        </label>
+
+        <div class="photo-controls">
+          <label class="btn btn-secondary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <input type="file" id="userPhotoInput" accept="image/*" hidden>
+            <span id="uploadPhotoLabel" data-i18n="upload_photo">上传我的照片试色</span>
+          </label>
+          <button type="button" class="btn btn-ghost" id="btnResetPhoto" hidden data-i18n="reset_photo">恢复默认底图</button>
+        </div>
+      </div>
+
+      <div class="toolbar-secondary">
+        <div class="pill-group" id="categoryPills" role="tablist" aria-label="Categories"></div>
+
+        <!-- Looks-only Scene Switcher -->
+        <div class="scene-bar" id="looksSceneBar">
+          <span class="bar-label" data-i18n="scene_label">参考场景</span>
+          <div class="pill-group" id="scenePills" role="tablist" aria-label="Reference scenes"></div>
+        </div>
+
+        <!-- Poses-only Orientation & Line Color Bar -->
+        <div class="scene-bar" id="posesControlBar" hidden>
+          <div class="pill-group" id="orientPills" role="tablist" aria-label="Orientation filter"></div>
+          <span class="v-sep" aria-hidden="true"></span>
+          <span class="bar-label" data-i18n="line_color">线稿配色</span>
+          <div class="swatch-group" id="cardColorSwatches" role="radiogroup" aria-label="Pose line color"></div>
         </div>
       </div>
     </section>
 
-    <section aria-live="polite">
+    <!-- Catalog Meta & Grid -->
+    <section aria-live="polite" class="catalog-section">
       <div class="catalog-meta">
-        <span id="catalogCount">加载中...</span>
-        <span class="hint" data-i18n="hint_sd">导出的 .zplook 文件放入 SD 卡 /ZVP/ 目录，在相机插件「滤镜 -> SD导入」即可使用</span>
+        <span class="mono" id="catalogCount">加载中...</span>
+        <span class="hint" id="catalogHint"></span>
       </div>
-      <div class="looks-grid" id="looksGrid"></div>
+      <div class="media-grid" id="catalogGrid"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <p data-i18n="empty_result">没有匹配的条目，试试清除搜索词或切换分类。</p>
+      </div>
     </section>
   </main>
 
-  <aside class="pack-bar" id="packBar" aria-label="Custom .zplook bundle builder">
-    <div class="container pack-bar-inner">
+  <!-- Floating Glass Packager Dock -->
+  <aside class="pack-dock" id="packDock" aria-label="Custom bundle builder">
+    <div class="pack-dock-inner">
       <div class="pack-summary">
-        <strong id="packCounter">已选 0 / 64 款</strong>
-        <span class="pack-chips" id="packChips"></span>
+        <div class="pack-stat">
+          <strong class="mono" id="packCounter">已选 0 / 64</strong>
+          <span class="pack-size-badge mono" id="packSizeBadge" hidden></span>
+        </div>
+        <div class="pack-chips" id="packChips"></div>
       </div>
       <div class="pack-actions">
-        <button type="button" class="btn btn-ghost" id="btnSelectVisible" data-i18n="select_visible">全选当前筛选</button>
-        <button type="button" class="btn btn-ghost" id="btnClearPack" data-i18n="clear_pack">清空</button>
-        <button type="button" class="btn btn-primary" id="btnExportPack" disabled data-i18n="export_pack">导出 .zplook 集合包</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSelectVisible" data-i18n="select_visible">全选当前</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnClearPack" data-i18n="clear_pack">清空</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnExportPack" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span id="btnExportLabel" data-i18n="export_pack">导出 .zplook 集合包</span>
+        </button>
       </div>
     </div>
   </aside>
 
+  <!-- Dialog 1: Look Compare Studio -->
   <dialog id="previewDialog" closedby="any" aria-labelledby="previewTitle">
     <div class="dialog-shell">
       <header class="dialog-head">
         <div>
           <h2 id="previewTitle">Look Preview</h2>
-          <p id="previewSubtitle" class="subtitle"></p>
+          <p id="previewSubtitle" class="dialog-sub mono"></p>
         </div>
-        <button type="button" class="btn btn-ghost" id="btnClosePreview" aria-label="关闭预览">✕</button>
+        <button type="button" class="btn btn-icon" id="btnClosePreview" aria-label="关闭预览">✕</button>
       </header>
-        <div class="compare-stage" id="compareStage">
+
+      <div class="compare-stage" id="compareStage">
         <canvas id="beforeCanvas" width="640" height="400"></canvas>
         <div class="after-layer" id="afterLayer">
           <canvas id="afterCanvas" width="640" height="400"></canvas>
         </div>
-        <div class="split-line" id="splitLine" aria-hidden="true"></div>
+        <div class="split-line" id="splitLine" aria-hidden="true">
+          <span class="split-handle">◄ ►</span>
+        </div>
         <span class="stage-tag tag-left" data-i18n="tag_stock">原厂直出</span>
         <span class="stage-tag tag-right" id="tagLookName">Look</span>
       </div>
-      <div class="category-pills" id="dialogScenePills" role="tablist" aria-label="Preview scene switch"></div>
+
+      <div class="pill-group" id="dialogScenePills" role="tablist" aria-label="Preview scene switch"></div>
+
       <div class="dialog-controls">
         <label class="range-control">
-          <span data-i18n="split_pos">对比滑杆</span>
+          <div class="range-head">
+            <span data-i18n="split_pos">左右对比滑杆（可直接拖动画面）</span>
+            <strong class="mono" id="splitVal">55%</strong>
+          </div>
           <input type="range" id="splitRange" min="0" max="100" value="55">
         </label>
         <label class="range-control">
-          <span><span data-i18n="strength_label">实时强度</span> (<strong id="strengthVal">100%</strong>)</span>
+          <div class="range-head">
+            <span data-i18n="strength_label">实时滤镜强度</span>
+            <strong class="mono" id="strengthVal">100%</strong>
+          </div>
           <input type="range" id="strengthRange" min="10" max="200" step="10" value="100">
         </label>
       </div>
+
       <p id="previewDesc" class="dialog-desc"></p>
       <div id="previewBadges" class="badges"></div>
+
       <footer class="dialog-foot">
         <button type="button" class="btn btn-secondary" id="btnDialogTogglePack"></button>
         <button type="button" class="btn btn-primary" id="btnDialogDownloadSingle" data-i18n="download_single">单独下载 .zplook</button>
@@ -112,24 +201,92 @@
     </div>
   </dialog>
 
+  <!-- Dialog 2: Pose Viewfinder Simulator -->
+  <dialog id="poseDialog" closedby="any" aria-labelledby="poseTitle">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <h2 id="poseTitle">Pose Viewfinder</h2>
+          <p id="poseSubtitle" class="dialog-sub mono"></p>
+        </div>
+        <button type="button" class="btn btn-icon" id="btnClosePose" aria-label="关闭预览">✕</button>
+      </header>
+
+      <div class="pose-stage-wrap" id="poseStageWrap">
+        <div class="viewfinder-stage" id="poseViewfinder">
+          <canvas id="poseCanvas" width="640" height="480"></canvas>
+          <span class="vf-corner vf-tl" aria-hidden="true"></span>
+          <span class="vf-corner vf-tr" aria-hidden="true"></span>
+          <span class="vf-corner vf-bl" aria-hidden="true"></span>
+          <span class="vf-corner vf-br" aria-hidden="true"></span>
+          <span class="stage-tag tag-left mono" id="poseStageInfo">640×480 · 2-bit RLE</span>
+          <span class="stage-tag tag-right mono" id="poseAngleTag">FRONT</span>
+        </div>
+      </div>
+
+      <!-- Multi-angle switcher -->
+      <div class="pose-angle-bar">
+        <span class="bar-label" data-i18n="pose_angles">多视角切换</span>
+        <div class="pill-group" id="poseAnglePills" role="tablist" aria-label="Pose angles"></div>
+      </div>
+
+      <!-- Camera HUD Simulator Controls -->
+      <div class="pose-hud-controls">
+        <div class="hud-group">
+          <span class="bar-label" data-i18n="line_color">配色</span>
+          <div class="swatch-group" id="poseModalColors"></div>
+        </div>
+        <div class="hud-group">
+          <span class="bar-label" data-i18n="opacity_label">透明度</span>
+          <div class="pill-group" id="poseModalAlphas"></div>
+        </div>
+        <div class="hud-group">
+          <span class="bar-label" data-i18n="backdrop_label">底图</span>
+          <div class="pill-group" id="poseModalBackdrops"></div>
+        </div>
+        <div class="hud-group">
+          <span class="bar-label" data-i18n="transform_label">变换</span>
+          <div class="pill-group">
+            <button type="button" class="pill" id="btnPoseMirror" data-i18n="pose_mirror">镜像</button>
+            <button type="button" class="pill mono" id="btnPoseRotate">0°</button>
+            <button type="button" class="pill active" id="btnPoseOutline" data-i18n="pose_outline">暗描边</button>
+            <button type="button" class="pill active" id="btnPoseGrid" data-i18n="pose_grid">三分线</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="poseDesc" class="dialog-desc"></p>
+      <div id="poseBadges" class="badges"></div>
+
+      <footer class="dialog-foot">
+        <button type="button" class="btn btn-secondary" id="btnPoseTogglePack"></button>
+        <button type="button" class="btn btn-primary" id="btnPoseDownloadSingle" data-i18n="download_pose_single">单独下载 .zppose</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Dialog 3: Unified Local Inspector & Submission Helper -->
   <dialog id="inspectorDialog" closedby="any" aria-labelledby="inspectorTitle">
     <div class="dialog-shell">
       <header class="dialog-head">
         <div>
-          <h2 id="inspectorTitle" data-i18n="inspector_title">本地滤镜检验与投稿辅助</h2>
-          <p class="subtitle" data-i18n="inspector_sub">拖入或选择 .zplook 或 recipe.json 文件，即可校验 CRC、实时试色并生成投稿用 meta.json</p>
+          <h2 id="inspectorTitle" data-i18n="inspector_title">本地检验与社区投稿助手</h2>
+          <p class="dialog-sub" data-i18n="inspector_sub">拖入 .zplook、recipe.json 或 .zppose 文件，离线校验 CRC32、实时预览并生成投稿 meta.json</p>
         </div>
-        <button type="button" class="btn btn-ghost" id="btnCloseInspector" aria-label="关闭窗口">✕</button>
+        <button type="button" class="btn btn-icon" id="btnCloseInspector" aria-label="关闭窗口">✕</button>
       </header>
       <div class="inspector-body">
         <label class="dropzone" id="inspectorDropzone">
-          <input type="file" id="inspectorFileInput" accept=".zplook,.json" hidden>
-          <span data-i18n="drop_hint">点击选择或拖入 .zplook / recipe.json 文件</span>
+          <input type="file" id="inspectorFileInput" accept=".zplook,.json,.zppose" hidden>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <span data-i18n="drop_hint">点击选择或拖入 .zplook / recipe.json / .zppose 文件</span>
         </label>
-        <div id="inspectorStatus" class="inspector-status"></div>
+        <div id="inspectorStatus" class="inspector-status mono"></div>
         <div id="inspectorEntries" class="inspector-entries"></div>
-        <div class="inspector-form" id="inspectorForm" hidden>
-          <h3 data-i18n="meta_gen">生成社区投稿 meta.json</h3>
+
+        <!-- Look Submission Meta Form -->
+        <div class="inspector-form" id="inspectorLookForm" hidden>
+          <h3 data-i18n="meta_gen">生成滤镜投稿 meta.json</h3>
           <div class="form-grid">
             <label><span>ID</span><input type="text" id="metaId" placeholder="alice-film-warm"></label>
             <label><span>Name</span><input type="text" id="metaName" placeholder="Film Warm"></label>
@@ -151,7 +308,34 @@
           <div class="dialog-foot">
             <button type="button" class="btn btn-secondary" id="btnDownloadMeta" data-i18n="dl_meta">下载 meta.json</button>
             <button type="button" class="btn btn-secondary" id="btnDownloadRecipe" data-i18n="dl_recipe">下载 recipe.json</button>
-            <a class="btn btn-primary" href="https://github.com/nolan2628/ZVE10-Looks/issues/new/choose" target="_blank" rel="noopener" data-i18n="go_issue">前往 GitHub 提交</a>
+            <a class="btn btn-primary" id="btnGoLookIssue" href="#" target="_blank" rel="noopener" data-i18n="go_issue">前往 GitHub 提交</a>
+          </div>
+        </div>
+
+        <!-- Pose Submission Meta Form -->
+        <div class="inspector-form" id="inspectorPoseForm" hidden>
+          <h3 data-i18n="pose_meta_gen">生成姿势包投稿 meta.json</h3>
+          <div class="form-grid">
+            <label><span>Pose ID</span><input type="text" id="poseMetaId" placeholder="alice-cafe-portrait"></label>
+            <label><span>Name (中文)</span><input type="text" id="poseMetaName" placeholder="咖啡馆半身引导"></label>
+            <label><span>English Name</span><input type="text" id="poseMetaNameEn" placeholder="Cafe Portrait Guide"></label>
+            <label><span>Author</span><input type="text" id="poseMetaAuthor" placeholder="your-github-id"></label>
+            <label><span>Category</span>
+              <select id="poseMetaCategory">
+                <option>Full</option><option>Half</option><option>Sit</option>
+                <option>Closeup</option><option>Couple</option><option>Custom</option>
+              </select>
+            </label>
+            <label><span>License</span>
+              <select id="poseMetaLicense">
+                <option>CC0-1.0</option><option>MIT</option><option>CC-BY-4.0</option><option>GPL-3.0-or-later</option>
+              </select>
+            </label>
+          </div>
+          <label class="full-width"><span>Description</span><input type="text" id="poseMetaDesc" placeholder="构图视角与焦段建议"></label>
+          <div class="dialog-foot">
+            <button type="button" class="btn btn-secondary" id="btnDownloadPoseMeta" data-i18n="dl_meta">下载 meta.json</button>
+            <a class="btn btn-primary" id="btnGoPoseIssue" href="#" target="_blank" rel="noopener" data-i18n="go_pose_issue">前往 GitHub 提交姿势包</a>
           </div>
         </div>
       </div>
